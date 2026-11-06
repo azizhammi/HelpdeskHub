@@ -1,0 +1,233 @@
+@model IEnumerable<HelpdeskHub.Models.Ticket>
+
+@{
+    ViewData["Title"] = "Support Tickets";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Support Tickets</h1>
+        <p class="text-muted mb-0">
+            View, search, and manage reported IT issues.
+        </p>
+    </div>
+
+    <a asp-action="Create" class="btn btn-primary">
+        + New Ticket
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMessage
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close"></button>
+    </div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form asp-action="Index" method="get">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="searchTerm" class="form-label">
+                        Search
+                    </label>
+
+                    <input id="searchTerm"
+                           name="searchTerm"
+                           value="@ViewBag.SearchTerm"
+                           class="form-control"
+                           placeholder="Search title, description, or creator" />
+                </div>
+
+                <div class="col-md-2">
+                    <label for="status" class="form-label">
+                        Status
+                    </label>
+
+                    <select id="status"
+                            name="status"
+                            class="form-select">
+                        <option value="">All statuses</option>
+
+                        @foreach (string item in ViewBag.Statuses)
+                        {
+                            <option value="@item"
+                                    selected="@((string)ViewBag.SelectedStatus == item)">
+                                @item
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="priority" class="form-label">
+                        Priority
+                    </label>
+
+                    <select id="priority"
+                            name="priority"
+                            class="form-select">
+                        <option value="">All priorities</option>
+
+                        @foreach (string item in ViewBag.Priorities)
+                        {
+                            <option value="@item"
+                                    selected="@((string)ViewBag.SelectedPriority == item)">
+                                @item
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="category" class="form-label">
+                        Category
+                    </label>
+
+                    <select id="category"
+                            name="category"
+                            class="form-select">
+                        <option value="">All categories</option>
+
+                        @foreach (string item in ViewBag.Categories)
+                        {
+                            <option value="@item"
+                                    selected="@((string)ViewBag.SelectedCategory == item)">
+                                @item
+                            </option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">
+                    Search and Filter
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card shadow-sm">
+        <div class="card-body text-center py-5">
+            <h2 class="h5">No tickets found</h2>
+
+            <p class="text-muted mb-3">
+                No tickets match your search or filter selections.
+            </p>
+
+            <a asp-action="Index"
+               class="btn btn-outline-primary">
+                Clear filters
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="text-muted">
+            Tickets found: @Model.Count()
+        </span>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var ticket in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">
+                                #@ticket.Id
+                            </td>
+
+                            <td>
+                                @ticket.Title
+                            </td>
+
+                            <td>
+                                @ticket.Category
+                            </td>
+
+                            <td>
+                                @if (ticket.Priority == "High")
+                                {
+                                    <span class="badge bg-danger">High</span>
+                                }
+                                else if (ticket.Priority == "Low")
+                                {
+                                    <span class="badge bg-secondary">Low</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">
+                                        @ticket.Priority
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @if (ticket.Status == "Resolved")
+                                {
+                                    <span class="badge bg-success">
+                                        Resolved
+                                    </span>
+                                }
+                                else if (ticket.Status == "In Progress")
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        In Progress
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        @ticket.Status
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @ticket.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                            </td>
+
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-id="@ticket.Id"
+                                   class="btn btn-sm btn-outline-primary">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

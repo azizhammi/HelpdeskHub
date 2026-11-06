@@ -1,0 +1,111 @@
+
+@model List<HelpdeskHub.Controllers.SupportAgentViewModel>
+
+@{
+    ViewData["Title"] = "Manage Support Agents";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="text-decoration-none">
+        &larr; Back to Admin Dashboard
+    </a>
+
+    <h1 class="h3 mt-3 mb-1">Manage Support Agents</h1>
+    <p class="text-muted">
+        Choose which registered users can receive assigned tickets.
+    </p>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">
+        @successMessage
+    </div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 fw-semibold">
+                                @user.FullName
+                            </td>
+                            <td>@user.Email</td>
+                            <td>
+                                @if (user.IsAdmin)
+                                {
+                                    <span class="badge bg-primary">Admin</span>
+                                }
+
+                                @if (user.IsSupportAgent)
+                                {
+                                    <span class="badge bg-success">
+                                        Support Agent
+                                    </span>
+                                }
+                                else if (!user.IsAdmin)
+                                {
+                                    <span class="badge bg-secondary">
+                                        User
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-end pe-4">
+                                <form asp-action="ToggleSupportAgent"
+                                      method="post"
+                                      class="d-inline">
+
+                                    <input type="hidden"
+                                           name="userId"
+                                           value="@user.UserId" />
+
+                                    @if (user.IsSupportAgent)
+                                    {
+                                        <input type="hidden"
+                                               name="makeSupportAgent"
+                                               value="false" />
+
+                                        <button type="submit"
+                                                class="btn btn-outline-danger btn-sm">
+                                            Remove Agent Role
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <input type="hidden"
+                                               name="makeSupportAgent"
+                                               value="true" />
+
+                                        <button type="submit"
+                                                class="btn btn-outline-primary btn-sm">
+                                            Make Support Agent
+                                        </button>
+                                    }
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

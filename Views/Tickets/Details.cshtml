@@ -1,0 +1,205 @@
+
+@model HelpdeskHub.Models.Ticket
+
+@{
+    ViewData["Title"] = $"Ticket #{Model.Id}";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="text-decoration-none">
+        &larr; Back to tickets
+    </a>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mt-3">
+        <div>
+            <p class="text-muted mb-1">Ticket #@Model.Id</p>
+            <h1 class="h3 mb-0">@Model.Title</h1>
+        </div>
+
+        @if (Model.Status == "Resolved")
+        {
+            <span class="badge bg-success fs-6">Resolved</span>
+        }
+        else if (Model.Status == "In Progress")
+        {
+            <span class="badge bg-warning text-dark fs-6">In Progress</span>
+        }
+        else
+        {
+            <span class="badge bg-secondary fs-6">@Model.Status</span>
+        }
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">
+        @successMessage
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Description</h2>
+
+                <p style="white-space: pre-wrap">@Model.Description</p>
+
+                <hr />
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="text-muted small">Category</div>
+                        <div class="fw-semibold">@Model.Category</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Priority</div>
+
+                        @if (Model.Priority == "High")
+                        {
+                            <span class="badge bg-danger">High</span>
+                        }
+                        else if (Model.Priority == "Low")
+                        {
+                            <span class="badge bg-secondary">Low</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-primary">@Model.Priority</span>
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Created by</div>
+                        <div>@Model.CreatedBy</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Assigned to</div>
+                        <div class="fw-semibold">
+                            @(Model.AssignedTo ?? "Unassigned")
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Created</div>
+                        <div>
+                            @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Last updated</div>
+                        <div>
+                            @(Model.UpdatedAt.HasValue
+                                ? Model.UpdatedAt.Value.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                                : "Not updated")
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-2">Assign Support Agent</h2>
+
+                    <p class="text-muted small">
+                        Choose a support agent responsible for this ticket.
+                    </p>
+
+                    <form asp-action="Assign"
+                          asp-controller="Tickets"
+                          method="post">
+
+                        <input type="hidden"
+                               name="id"
+                               value="@Model.Id" />
+
+                        <div class="mb-3">
+                            <label for="assignedToUserId"
+                                   class="form-label">
+                                Support agent
+                            </label>
+
+                            <select id="assignedToUserId"
+                                    name="assignedToUserId"
+                                    class="form-select">
+
+                                <option value="">
+                                    -- Leave unassigned --
+                                </option>
+
+                                @if (ViewBag.SupportAgents is IEnumerable<HelpdeskHub.Models.ApplicationUser> agents)
+                                {
+                                    @foreach (var agent in agents)
+                                    {
+                                        <option value="@agent.Id"
+                                                selected="@(Model.AssignedToUserId == agent.Id)">
+                                            @agent.FullName
+                                            @(string.IsNullOrWhiteSpace(agent.Email)
+                                                ? ""
+                                                : $"({agent.Email})")
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Save Assignment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Update Status</h2>
+
+                <p class="text-muted small">
+                    Change the current status of this ticket.
+                </p>
+
+                <form asp-action="UpdateStatus"
+                      method="post">
+
+                    <input type="hidden"
+                           name="id"
+                           value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label for="status" class="form-label">
+                            New status
+                        </label>
+
+                        <select id="status"
+                                name="status"
+                                class="form-select">
+                            @foreach (string item in ViewBag.Statuses)
+                            {
+                                <option value="@item"
+                                        selected="@(Model.Status == item)">
+                                    @item
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Save Status
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
