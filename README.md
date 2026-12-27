@@ -145,7 +145,3 @@ Potential future enhancements include:
 - File attachments.
 - Email notifications.
 - Additional dashboard analytics.
-
-## Author
-
-Developed as a portfolio project to demonstrate skills in backend development, database integration, authentication, authorization, and automated testing using ASP.NET Core.
